@@ -1,0 +1,10 @@
+{
+	"luci-app-gps": {
+		"description": "Grant read access to GPS status",
+		"read": {
+			"ubus": {
+				"luci.gps": [ "getStatus" ]
+			}
+		}
+	}
+}

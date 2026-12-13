@@ -1,0 +1,237 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Project-Id-Version: a 386d086-2ef7-476c-ba25-871465635d64\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:66
+msgid "2D fix"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:67
+msgid "3D fix"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:215
+msgid "Accuracy"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:208
+msgid "Activated"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:161
+msgid "Altitude (MSL / ellipsoid)"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:185
+msgid "Azimuth"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:166
+msgid "Climb"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:164
+msgid "Course (true / magnetic)"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:171
+msgid "DOP (H / V / P)"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:172
+msgid "DOP (T / G / X / Y)"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:204
+msgid "Device"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:205
+msgid "Driver"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:184
+msgid "Elevation"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:173
+msgid "Estimated error (horizontal / vertical / 3D)"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:174
+msgid "Estimated error (lat / lon / time)"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:138
+msgid "Filled = used in fix"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:156
+msgid "Fix"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:266
+#: applications/luci-app-gps/root/usr/share/luci/menu.d/luci-app-gps.json:3
+msgid "GPS"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:175
+msgid "GST RMS / ellipse (major / minor / orientation)"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:176
+msgid "GST error (lat / lon / alt)"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:162
+msgid "Geoid separation"
+msgstr ""
+
+#: applications/luci-app-gps/root/usr/share/rpcd/acl.d/luci-app-gps.json:3
+msgid "Grant read access to GPS status"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:158
+msgid "Latitude"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:267
+msgid "Live GNSS receiver status from gpsd."
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:159
+msgid "Longitude"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:165
+msgid "Magnetic variation"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:160
+msgid "Map"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:210
+msgid "NMEA sentences"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:149
+msgid "No data from gpsd. Is the gpsd service running?"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:68
+msgid "No fix"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:201
+msgid "No satellites in view"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:183
+msgid "PRN"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:214
+msgid "Position"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:239
+msgid "Raw NMEA (last %d sentences)"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:218
+msgid "Receiver"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:226
+msgid "Reference clock %s"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:207
+msgid "Report cycle"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:182
+msgid "SVID"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:217
+msgid "Satellites"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:170
+msgid "Satellites used / visible"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:186
+msgid "Signal"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:216
+msgid "Sky view"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:163
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:206
+msgid "Speed"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:181
+msgid "System"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:232
+msgid "System clock offset"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:231
+msgid "System clock synchronised to"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:157
+msgid "Time (UTC)"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:233
+msgid "Time synchronisation (chrony)"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:26
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:69
+msgid "Unknown"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:187
+msgid "Used"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:61
+msgid "View on OpenStreetMap"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:209
+msgid "gpsd version"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:200
+msgid "no"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:227
+msgid "state %s, reach %s, offset %s, error %s"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:156
+msgid "status"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:200
+msgid "yes"
+msgstr ""

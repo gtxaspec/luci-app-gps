@@ -1,0 +1,162 @@
+// Copyright 2026 Alfonso Gamboa <gtxent@gmail.com>
+// Licensed to the public under the Apache License 2.0.
+
+'use strict';
+
+import { popen, access } from 'fs';
+
+const SAMPLE_SECONDS = 2;
+const MAX_NMEA_LINES = 40;
+
+function command(cmd) {
+	const p = popen(cmd);
+	if (!p)
+		return null;
+
+	const out = p.read('all');
+	p.close();
+
+	return out;
+}
+
+function to_number(s) {
+	const n = +s;
+
+	return (s == null || s == '' || n != n) ? null : n;
+}
+
+// gpsd emits partial SKY reports (DOPs only) between full ones; keep the
+// DOPs from the newest report and the satellite list from the newest full one.
+function collect_gpsd() {
+	const res = {
+		running: false,
+		version: null,
+		devices: [],
+		tpv: null,
+		sky: null,
+		gst: null,
+		nmea: { sentences: [], lines: [] }
+	};
+
+	const p = popen(`gpspipe -w -r -x ${SAMPLE_SECONDS} 2>/dev/null`);
+	if (!p)
+		return res;
+
+	const sentences = {};
+	let dops = null;
+
+	for (let line = p.read('line'); length(line); line = p.read('line')) {
+		line = rtrim(line, '\r\n');
+
+		if (substr(line, 0, 1) == '$') {
+			const m = match(line, /^\$([A-Z]{2})([A-Z0-9]{3}),/);
+			if (m)
+				sentences[m[1] + m[2]] = true;
+
+			push(res.nmea.lines, line);
+			if (length(res.nmea.lines) > MAX_NMEA_LINES)
+				shift(res.nmea.lines);
+
+			continue;
+		}
+
+		if (substr(line, 0, 1) != '{')
+			continue;
+
+		let msg;
+		try { msg = json(line); } catch (e) { continue; }
+
+		res.running = true;
+
+		switch (msg?.class) {
+		case 'VERSION':
+			res.version = msg.release;
+			break;
+
+		case 'DEVICES':
+			res.devices = msg.devices ?? [];
+			break;
+
+		case 'TPV':
+			res.tpv = msg;
+			break;
+
+		case 'GST':
+			res.gst = msg;
+			break;
+
+		case 'SKY':
+			dops = msg;
+			if (type(msg.satellites) == 'array')
+				res.sky = msg;
+			break;
+		}
+	}
+
+	p.close();
+
+	if (dops) {
+		res.sky ??= { satellites: [] };
+		for (let k in [ 'gdop', 'hdop', 'pdop', 'tdop', 'vdop', 'xdop', 'ydop', 'nSat', 'uSat' ])
+			if (dops[k] != null)
+				res.sky[k] = dops[k];
+	}
+
+	res.nmea.sentences = sort(keys(sentences));
+
+	return res;
+}
+
+// `chronyc -c` prints CSV; the field order is documented in chronyc(1).
+function collect_chrony() {
+	if (!access('/usr/bin/chronyc'))
+		return null;
+
+	const res = { sources: [], tracking: null };
+
+	const src = command('chronyc -c -n sources 2>/dev/null');
+	for (let line in split(trim(src ?? ''), '\n')) {
+		const f = split(line, ',');
+		if (length(f) < 10)
+			continue;
+
+		push(res.sources, {
+			mode: f[0],
+			state: f[1],
+			name: f[2],
+			stratum: to_number(f[3]),
+			poll: to_number(f[4]),
+			reach: f[5],
+			last_rx: to_number(f[6]),
+			offset: to_number(f[7]),
+			error: to_number(f[9])
+		});
+	}
+
+	const trk = split(trim(command('chronyc -c -n tracking 2>/dev/null') ?? ''), ',');
+	if (length(trk) >= 14)
+		res.tracking = {
+			ref_name: trk[1],
+			stratum: to_number(trk[2]),
+			system_offset: to_number(trk[4]),
+			last_offset: to_number(trk[5]),
+			rms_offset: to_number(trk[6]),
+			leap: trk[13]
+		};
+
+	return res;
+}
+
+const methods = {
+	getStatus: {
+		call: function() {
+			const gpsd = collect_gpsd();
+
+			gpsd.chrony = collect_chrony();
+
+			return gpsd;
+		}
+	}
+};
+
+return { 'luci.gps': methods };
