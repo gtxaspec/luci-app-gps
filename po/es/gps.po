@@ -1,13 +1,17 @@
 msgid ""
 msgstr ""
-"Content-Type: text/plain; charset=UTF-8\n"
-"Project-Id-Version: a 386d086-2ef7-476c-ba25-871465635d64\n"
+"Project-Id-Version: PACKAGE VERSION\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:231
+msgid "%s (stratum %s)"
+msgstr ""
 
 #: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:66
 msgid "2D fix"
@@ -230,6 +234,10 @@ msgstr ""
 
 #: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:156
 msgid "status"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:128
+msgid "used"
 msgstr ""
 
 #: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:200

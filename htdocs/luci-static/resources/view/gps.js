@@ -125,7 +125,7 @@ function skyPlot(sats) {
 		const id = s.svid ?? s.PRN;
 
 		svg += '<circle cx="%.1f" cy="%.1f" r="7" stroke="%s" stroke-width="2" fill="%s"><title>%s %d: el %d°, az %d°, %s dB-Hz%s</title></circle>'.format(
-			x, y, color, s.used ? color : 'none', name, id, s.el, s.az, s.ss || '-', s.used ? ', used' : '');
+			x, y, color, s.used ? color : 'none', name, id, s.el, s.az, s.ss || '-', s.used ? ', ' + _('used') : '');
 		svg += '<text x="%.1f" y="%.1f" font-size="9" text-anchor="middle" fill="currentColor">%d</text>'.format(x, y - 10, id);
 	}
 
@@ -228,7 +228,7 @@ function renderStatus(st) {
 					num(s.offset * 1000, 3, 'ms'), num(s.error * 1000, 3, 'ms'))
 			]);
 
-		rows.push([ _('System clock synchronised to'), '%s (stratum %s)'.format(trk.ref_name ?? '-', trk.stratum ?? '-') ]);
+		rows.push([ _('System clock synchronised to'), _('%s (stratum %s)').format(trk.ref_name ?? '-', trk.stratum ?? '-') ]);
 		rows.push([ _('System clock offset'), num(trk.system_offset * 1000, 3, 'ms') ]);
 		nodes.push(section(_('Time synchronisation (chrony)'), kvTable(rows)));
 	}

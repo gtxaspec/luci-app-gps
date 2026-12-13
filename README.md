@@ -24,8 +24,7 @@ when someone clicks it.
 ## Requirements
 
 - `gpsd`, configured for the receiver in `/etc/config/gpsd`
-- `gpsd-clients`, for `gpspipe`
-- `rpcd-mod-ucode`
+- `rpcd-mod-ucode`, `ucode-mod-socket` and `ucode-mod-uloop`
 - `chrony` (optional)
 
 It works with any receiver that gpsd supports. It was tested on a Gemtek W1700K (AG3352Q receiver on
@@ -36,7 +35,7 @@ It works with any receiver that gpsd supports. It was tested on a Gemtek W1700K 
 | Path | Purpose |
 |---|---|
 | `htdocs/luci-static/resources/view/gps.js` | The view |
-| `root/usr/share/rpcd/ucode/luci.gps` | rpcd ucode plugin providing `luci.gps getStatus`. It samples `gpspipe -w -r` for about two seconds and returns the latest `TPV`, `SKY`, `GST`, `DEVICES` and `VERSION` reports and the recent NMEA lines, plus `chronyc -c` sources and tracking. |
+| `root/usr/share/rpcd/ucode/luci.gps` | rpcd ucode plugin providing `luci.gps getStatus`. It reads one reporting cycle from gpsd's socket as a deferred reply, so rpcd is not blocked, and returns the `TPV`, `SKY`, `GST`, `DEVICES` and `VERSION` reports and the recent NMEA lines, plus `chronyc -c` sources and tracking. |
 | `root/usr/share/luci/menu.d/luci-app-gps.json` | Menu entry |
 | `root/usr/share/rpcd/acl.d/luci-app-gps.json` | ACL: read access to `luci.gps getStatus` only |
 | `po/templates/gps.pot` | Translation template |

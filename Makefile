@@ -8,7 +8,7 @@
 include $(TOPDIR)/rules.mk
 
 LUCI_TITLE:=LuCI GPS status page (gpsd)
-LUCI_DEPENDS:=+luci-base +rpcd-mod-ucode +gpsd +gpsd-clients
+LUCI_DEPENDS:=+luci-base +rpcd-mod-ucode +ucode-mod-socket +ucode-mod-uloop +gpsd
 
 PKG_LICENSE:=Apache-2.0
 PKG_MAINTAINER:=Alfonso Gamboa <gtxent@gmail.com>

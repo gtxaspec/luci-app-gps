@@ -1,6 +1,10 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8"
 
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:231
+msgid "%s (stratum %s)"
+msgstr ""
+
 #: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:66
 msgid "2D fix"
 msgstr ""
@@ -222,6 +226,10 @@ msgstr ""
 
 #: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:156
 msgid "status"
+msgstr ""
+
+#: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:128
+msgid "used"
 msgstr ""
 
 #: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:200

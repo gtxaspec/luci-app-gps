@@ -4,107 +4,18 @@
 'use strict';
 
 import { popen, access } from 'fs';
+import * as socket from 'socket';
+import * as uloop from 'uloop';
 
-const SAMPLE_SECONDS = 2;
+const GPSD_HOST = '127.0.0.1';
+const GPSD_PORT = '2947';
+const COLLECT_MS = 2500;
 const MAX_NMEA_LINES = 40;
-
-function command(cmd) {
-	const p = popen(cmd);
-	if (!p)
-		return null;
-
-	const out = p.read('all');
-	p.close();
-
-	return out;
-}
 
 function to_number(s) {
 	const n = +s;
 
 	return (s == null || s == '' || n != n) ? null : n;
-}
-
-// gpsd emits partial SKY reports (DOPs only) between full ones; keep the
-// DOPs from the newest report and the satellite list from the newest full one.
-function collect_gpsd() {
-	const res = {
-		running: false,
-		version: null,
-		devices: [],
-		tpv: null,
-		sky: null,
-		gst: null,
-		nmea: { sentences: [], lines: [] }
-	};
-
-	const p = popen(`gpspipe -w -r -x ${SAMPLE_SECONDS} 2>/dev/null`);
-	if (!p)
-		return res;
-
-	const sentences = {};
-	let dops = null;
-
-	for (let line = p.read('line'); length(line); line = p.read('line')) {
-		line = rtrim(line, '\r\n');
-
-		if (substr(line, 0, 1) == '$') {
-			const m = match(line, /^\$([A-Z]{2})([A-Z0-9]{3}),/);
-			if (m)
-				sentences[m[1] + m[2]] = true;
-
-			push(res.nmea.lines, line);
-			if (length(res.nmea.lines) > MAX_NMEA_LINES)
-				shift(res.nmea.lines);
-
-			continue;
-		}
-
-		if (substr(line, 0, 1) != '{')
-			continue;
-
-		let msg;
-		try { msg = json(line); } catch (e) { continue; }
-
-		res.running = true;
-
-		switch (msg?.class) {
-		case 'VERSION':
-			res.version = msg.release;
-			break;
-
-		case 'DEVICES':
-			res.devices = msg.devices ?? [];
-			break;
-
-		case 'TPV':
-			res.tpv = msg;
-			break;
-
-		case 'GST':
-			res.gst = msg;
-			break;
-
-		case 'SKY':
-			dops = msg;
-			if (type(msg.satellites) == 'array')
-				res.sky = msg;
-			break;
-		}
-	}
-
-	p.close();
-
-	if (dops) {
-		res.sky ??= { satellites: [] };
-		for (let k in [ 'gdop', 'hdop', 'pdop', 'tdop', 'vdop', 'xdop', 'ydop', 'nSat', 'uSat' ])
-			if (dops[k] != null)
-				res.sky[k] = dops[k];
-	}
-
-	res.nmea.sentences = sort(keys(sentences));
-
-	return res;
 }
 
 // `chronyc -c` prints CSV; the field order is documented in chronyc(1).
@@ -114,9 +25,9 @@ function collect_chrony() {
 
 	const res = { sources: [], tracking: null };
 
-	const src = command('chronyc -c -n sources 2>/dev/null');
-	for (let line in split(trim(src ?? ''), '\n')) {
-		const f = split(line, ',');
+	let p = popen('chronyc -c -n sources 2>/dev/null');
+	for (let line = p?.read('line'); length(line); line = p.read('line')) {
+		const f = split(rtrim(line, '\n'), ',');
 		if (length(f) < 10)
 			continue;
 
@@ -132,8 +43,12 @@ function collect_chrony() {
 			error: to_number(f[9])
 		});
 	}
+	p?.close();
 
-	const trk = split(trim(command('chronyc -c -n tracking 2>/dev/null') ?? ''), ',');
+	p = popen('chronyc -c -n tracking 2>/dev/null');
+	const trk = split(trim(p?.read('all') ?? ''), ',');
+	p?.close();
+
 	if (length(trk) >= 14)
 		res.tracking = {
 			ref_name: trk[1],
@@ -147,14 +62,142 @@ function collect_chrony() {
 	return res;
 }
 
+// gpsd builds the satellite list up within a reporting cycle, one SKY per
+// constellation, and the cycle ends with TPV. The reply covers one whole cycle:
+// from the first TPV seen to the next one, keeping that cycle's last SKY list.
+// POLL fills in from gpsd's cache in case the cycle does not complete in time.
+function handle_message(st, msg) {
+	switch (msg?.class) {
+	case 'VERSION':
+		st.res.version = msg.release;
+		break;
+
+	case 'DEVICES':
+		st.res.devices = msg.devices ?? [];
+		break;
+
+	case 'POLL':
+		st.res.tpv ??= msg.tpv?.[0];
+		st.res.gst ??= msg.gst?.[0];
+		st.dops ??= msg.sky?.[0];
+		break;
+
+	case 'TPV':
+		st.res.tpv = msg;
+		if (st.in_cycle && st.cycle_sky)
+			st.complete = true;
+		st.in_cycle = true;
+		break;
+
+	case 'GST':
+		st.res.gst = msg;
+		break;
+
+	case 'SKY':
+		st.dops = msg;
+		if (type(msg.satellites) == 'array' && st.in_cycle) {
+			st.res.sky = msg;
+			st.cycle_sky = true;
+		}
+		break;
+	}
+}
+
+function finish(st) {
+	if (st.done)
+		return;
+
+	st.done = true;
+	st.handle?.delete();
+	st.timer?.cancel();
+	st.sock?.close();
+
+	const res = st.res;
+
+	if (st.dops) {
+		res.sky ??= { satellites: [] };
+		for (let k in [ 'gdop', 'hdop', 'pdop', 'tdop', 'vdop', 'xdop', 'ydop', 'nSat', 'uSat' ])
+			if (st.dops[k] != null)
+				res.sky[k] = st.dops[k];
+	}
+
+	res.nmea.sentences = sort(keys(st.sentences));
+	res.chrony = collect_chrony();
+
+	st.req.reply(res);
+}
+
+function on_readable(st) {
+	const data = st.sock.recv(16384);
+
+	if (!length(data))
+		return finish(st);
+
+	const lines = split(st.buf + data, '\n');
+	st.buf = pop(lines);
+
+	for (let line in lines) {
+		line = rtrim(line, '\r');
+
+		if (substr(line, 0, 1) == '$') {
+			const m = match(line, /^\$([A-Z]{2}[A-Z0-9]{3}),/);
+			if (m)
+				st.sentences[m[1]] = true;
+
+			push(st.res.nmea.lines, line);
+			if (length(st.res.nmea.lines) > MAX_NMEA_LINES)
+				shift(st.res.nmea.lines);
+		}
+		else if (substr(line, 0, 1) == '{') {
+			let msg;
+			try { msg = json(line); } catch (e) { continue; }
+
+			st.res.running = true;
+			handle_message(st, msg);
+		}
+	}
+
+	if (st.complete)
+		finish(st);
+}
+
 const methods = {
 	getStatus: {
-		call: function() {
-			const gpsd = collect_gpsd();
+		call: function(req) {
+			const st = {
+				req,
+				buf: '',
+				sentences: {},
+				res: {
+					running: false,
+					version: null,
+					devices: [],
+					tpv: null,
+					sky: null,
+					gst: null,
+					nmea: { sentences: [], lines: [] }
+				}
+			};
 
-			gpsd.chrony = collect_chrony();
+			try { st.sock = socket.connect(GPSD_HOST, GPSD_PORT); } catch (e) { }
+			if (!st.sock) {
+				st.res.chrony = collect_chrony();
+				return st.res;
+			}
 
-			return gpsd;
+			st.sock.send('?WATCH={"enable":true,"json":true,"nmea":true};?POLL;\n');
+
+			// Runs inside rpcd's main loop: an uncaught exception in a callback
+			// would end that loop, so both callbacks catch everything.
+			st.handle = uloop.handle(st.sock, () => {
+				try { on_readable(st); } catch (e) { try { finish(st); } catch (e2) { } }
+			}, uloop.ULOOP_READ);
+
+			st.timer = uloop.timer(COLLECT_MS, () => {
+				try { finish(st); } catch (e) { }
+			});
+
+			return req.defer();
 		}
 	}
 };
