@@ -221,4 +221,4 @@ const methods = {
 	}
 };
 
-return { gpsd: methods };
+return { gpsdui: methods };

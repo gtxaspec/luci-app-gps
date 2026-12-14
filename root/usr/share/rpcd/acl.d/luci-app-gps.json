@@ -3,7 +3,7 @@
 		"description": "Grant read access to GPS status",
 		"read": {
 			"ubus": {
-				"gpsd": [ "status" ]
+				"gpsdui": [ "status" ]
 			}
 		}
 	}

@@ -5,7 +5,7 @@
 'require dom';
 
 const callGpsStatus = rpc.declare({
-	object: 'gpsd',
+	object: 'gpsdui',
 	method: 'status',
 	expect: { }
 });
