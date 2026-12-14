@@ -35,9 +35,9 @@ It works with any receiver that gpsd supports. It was tested on a Gemtek W1700K 
 | Path | Purpose |
 |---|---|
 | `htdocs/luci-static/resources/view/gps.js` | The view |
-| `root/usr/share/rpcd/ucode/luci.gps` | rpcd ucode plugin providing `luci.gps getStatus`. It reads one reporting cycle from gpsd's socket as a deferred reply, so rpcd is not blocked, and returns the `TPV`, `SKY`, `GST`, `DEVICES` and `VERSION` reports and the recent NMEA lines, plus `chronyc -c` sources and tracking. |
+| `root/usr/share/rpcd/ucode/gpsd` | rpcd ucode plugin providing `ubus call gpsd status`. It reads one reporting cycle from gpsd's socket (port from the `gpsd` UCI config, default 2947) as a deferred reply, so rpcd is not blocked, and returns the `TPV`, `SKY`, `GST`, `DEVICES` and `VERSION` reports and the recent NMEA lines, plus `chronyc -c` sources and tracking. |
 | `root/usr/share/luci/menu.d/luci-app-gps.json` | Menu entry |
-| `root/usr/share/rpcd/acl.d/luci-app-gps.json` | ACL: read access to `luci.gps getStatus` only |
+| `root/usr/share/rpcd/acl.d/luci-app-gps.json` | ACL: read access to `gpsd status` only |
 | `po/templates/gps.pot` | Translation template |
 
 ## Building

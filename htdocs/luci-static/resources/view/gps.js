@@ -5,8 +5,8 @@
 'require dom';
 
 const callGpsStatus = rpc.declare({
-	object: 'luci.gps',
-	method: 'getStatus',
+	object: 'gpsd',
+	method: 'status',
 	expect: { }
 });
 
