@@ -63,9 +63,9 @@ function mapLink(t) {
 
 function fixMode(mode) {
 	switch (mode) {
-	case 2: return _('2D fix');
-	case 3: return _('3D fix');
-	case 1: return _('No fix');
+	case 2: return _('2D fix', 'GNSS position fix type');
+	case 3: return _('3D fix', 'GNSS position fix type');
+	case 1: return _('No fix', 'GNSS position fix type');
 	default: return _('Unknown');
 	}
 }
@@ -125,7 +125,7 @@ function skyPlot(sats) {
 		const id = s.svid ?? s.PRN;
 
 		svg += '<circle cx="%.1f" cy="%.1f" r="7" stroke="%s" stroke-width="2" fill="%s"><title>%s %d: el %d°, az %d°, %s dB-Hz%s</title></circle>'.format(
-			x, y, color, s.used ? color : 'none', name, id, s.el, s.az, s.ss || '-', s.used ? ', ' + _('used') : '');
+			x, y, color, s.used ? color : 'none', name, id, s.el, s.az, s.ss || '-', s.used ? ', ' + _('used', 'satellite is used in the position fix') : '');
 		svg += '<text x="%.1f" y="%.1f" font-size="9" text-anchor="middle" fill="currentColor">%d</text>'.format(x, y - 10, id);
 	}
 
@@ -135,7 +135,7 @@ function skyPlot(sats) {
 		Object.values(constellations).map(([ name, color ]) => E('span', {}, [
 			E('span', { 'style': 'display:inline-block;width:.8em;height:.8em;border-radius:50%%;background:%s;margin-right:.3em'.format(color) }),
 			name
-		])).concat([ E('em', {}, [ _('Filled = used in fix') ]) ]));
+		])).concat([ E('em', {}, [ _('Filled = used in fix', 'sky plot legend: filled dots are satellites used in the position fix') ]) ]));
 
 	const box = E('div', { 'style': 'max-width:320px' });
 	box.innerHTML = svg;
@@ -153,38 +153,38 @@ function renderStatus(st) {
 	const dev = st.devices?.[0] ?? {};
 
 	const fix = kvTable([
-		[ _('Fix'), fixMode(t.mode) + (t.status ? ' (' + _('status') + ' ' + t.status + ')' : '') ],
+		[ _('Fix', 'GNSS position fix type: none, 2D or 3D'), fixMode(t.mode) + (t.status ? ' (' + _('status') + ' ' + t.status + ')' : '') ],
 		[ _('Time (UTC)'), t.time ?? '-' ],
 		[ _('Latitude'), t.lat != null ? '%s (%.7f)'.format(dms(t.lat, 'N', 'S'), t.lat) : '-' ],
 		[ _('Longitude'), t.lon != null ? '%s (%.7f)'.format(dms(t.lon, 'E', 'W'), t.lon) : '-' ],
 		[ _('Map'), mapLink(t) ],
 		[ _('Altitude (MSL / ellipsoid)'), '%s / %s'.format(num(t.altMSL, 1, 'm'), num(t.altHAE, 1, 'm')) ],
-		[ _('Geoid separation'), num(t.geoidSep, 1, 'm') ],
+		[ _('Geoid separation', 'height of the geoid (mean sea level) above the WGS 84 ellipsoid'), num(t.geoidSep, 1, 'm') ],
 		[ _('Speed'), t.speed != null ? '%s (%s)'.format(num(t.speed, 2, 'm/s'), num(t.speed * 3.6, 1, 'km/h')) : '-' ],
-		[ _('Course (true / magnetic)'), '%s / %s'.format(num(t.track, 1, '°'), num(t.magtrack, 1, '°')) ],
-		[ _('Magnetic variation'), num(t.magvar, 1, '°') ],
+		[ _('Course (true / magnetic)', 'direction of travel relative to true north and to magnetic north'), '%s / %s'.format(num(t.track, 1, '°'), num(t.magtrack, 1, '°')) ],
+		[ _('Magnetic variation', 'angle between true north and magnetic north'), num(t.magvar, 1, '°') ],
 		[ _('Climb'), num(t.climb, 2, 'm/s') ]
 	]);
 
 	const quality = kvTable([
-		[ _('Satellites used / visible'), '%s / %s'.format(sky.uSat ?? '-', sky.nSat ?? sats.length) ],
-		[ _('DOP (H / V / P)'), '%s / %s / %s'.format(num(sky.hdop, 2), num(sky.vdop, 2), num(sky.pdop, 2)) ],
-		[ _('DOP (T / G / X / Y)'), '%s / %s / %s / %s'.format(num(sky.tdop, 2), num(sky.gdop, 2), num(sky.xdop, 2), num(sky.ydop, 2)) ],
-		[ _('Estimated error (horizontal / vertical / 3D)'), '%s / %s / %s'.format(num(t.eph, 1, 'm'), num(t.epv, 1, 'm'), num(t.sep, 1, 'm')) ],
-		[ _('Estimated error (lat / lon / time)'), '%s / %s / %s'.format(num(t.epy, 1, 'm'), num(t.epx, 1, 'm'), num(t.ept, 3, 's')) ],
-		[ _('GST RMS / ellipse (major / minor / orientation)'), '%s / %s / %s / %s'.format(num(g.rms, 1, 'm'), num(g.major, 1, 'm'), num(g.minor, 1, 'm'), num(g.orient, 1, '°')) ],
-		[ _('GST error (lat / lon / alt)'), '%s / %s / %s'.format(num(g.lat, 1, 'm'), num(g.lon, 1, 'm'), num(g.alt, 1, 'm')) ]
+		[ _('Satellites used / visible', 'number of satellites used in the fix / number in view'), '%s / %s'.format(sky.uSat ?? '-', sky.nSat ?? sats.length) ],
+		[ _('DOP (H / V / P)', 'GNSS dilution of precision: horizontal / vertical / position; lower is better'), '%s / %s / %s'.format(num(sky.hdop, 2), num(sky.vdop, 2), num(sky.pdop, 2)) ],
+		[ _('DOP (T / G / X / Y)', 'GNSS dilution of precision: time / geometric / east-west / north-south; lower is better'), '%s / %s / %s / %s'.format(num(sky.tdop, 2), num(sky.gdop, 2), num(sky.xdop, 2), num(sky.ydop, 2)) ],
+		[ _('Estimated error (horizontal / vertical / 3D)', 'gpsd estimates of the position error'), '%s / %s / %s'.format(num(t.eph, 1, 'm'), num(t.epv, 1, 'm'), num(t.sep, 1, 'm')) ],
+		[ _('Estimated error (lat / lon / time)', 'gpsd estimates of the latitude, longitude and time error'), '%s / %s / %s'.format(num(t.epy, 1, 'm'), num(t.epx, 1, 'm'), num(t.ept, 3, 's')) ],
+		[ _('GST RMS / ellipse (major / minor / orientation)', 'NMEA GST: RMS of the range residuals and the error ellipse axes and orientation'), '%s / %s / %s / %s'.format(num(g.rms, 1, 'm'), num(g.major, 1, 'm'), num(g.minor, 1, 'm'), num(g.orient, 1, '°')) ],
+		[ _('GST error (lat / lon / alt)', 'NMEA GST: standard deviation of the latitude, longitude and altitude error'), '%s / %s / %s'.format(num(g.lat, 1, 'm'), num(g.lon, 1, 'm'), num(g.alt, 1, 'm')) ]
 	]);
 
 	const satTable = E('table', { 'class': 'table' }, [
 		E('tr', { 'class': 'tr table-titles' }, [
 			E('th', { 'class': 'th' }, [ _('System') ]),
-			E('th', { 'class': 'th' }, [ _('SVID') ]),
-			E('th', { 'class': 'th' }, [ _('PRN') ]),
-			E('th', { 'class': 'th' }, [ _('Elevation') ]),
-			E('th', { 'class': 'th' }, [ _('Azimuth') ]),
-			E('th', { 'class': 'th' }, [ _('Signal') ]),
-			E('th', { 'class': 'th' }, [ _('Used') ])
+			E('th', { 'class': 'th' }, [ _('SVID', 'GNSS satellite ID within its constellation') ]),
+			E('th', { 'class': 'th' }, [ _('PRN', 'GNSS satellite pseudo-random noise code number') ]),
+			E('th', { 'class': 'th' }, [ _('Elevation', 'satellite angle above the horizon') ]),
+			E('th', { 'class': 'th' }, [ _('Azimuth', 'satellite compass direction') ]),
+			E('th', { 'class': 'th' }, [ _('Signal', 'satellite signal-to-noise ratio in dB-Hz') ]),
+			E('th', { 'class': 'th' }, [ _('Used', 'table column: satellite is used in the position fix') ])
 		])
 	]);
 
@@ -202,12 +202,12 @@ function renderStatus(st) {
 
 	const receiver = kvTable([
 		[ _('Device'), dev.path ?? '-' ],
-		[ _('Driver'), dev.driver ?? '-' ],
+		[ _('Driver', 'gpsd driver used for the receiver'), dev.driver ?? '-' ],
 		[ _('Speed'), dev.bps ? '%d bps, 8%s%d'.format(dev.bps, dev.parity ?? 'N', dev.stopbits ?? 1) : '-' ],
-		[ _('Report cycle'), num(dev.cycle, 2, 's') ],
+		[ _('Report cycle', 'gpsd: interval between receiver reports'), num(dev.cycle, 2, 's') ],
 		[ _('Activated'), dev.activated ?? '-' ],
 		[ _('gpsd version'), st.version ?? '-' ],
-		[ _('NMEA sentences'), st.nmea?.sentences?.length ? st.nmea.sentences.join(' ') : '-' ]
+		[ _('NMEA sentences', 'NMEA 0183 message types received from the receiver'), st.nmea?.sentences?.length ? st.nmea.sentences.join(' ') : '-' ]
 	]);
 
 	const nodes = [
@@ -223,13 +223,13 @@ function renderStatus(st) {
 		const rows = (st.chrony.sources ?? [])
 			.filter(s => s.mode == '#')
 			.map(s => [
-				_('Reference clock %s').format(s.name),
-				_('state %s, reach %s, offset %s, error %s').format(s.state, s.reach,
+				_('Reference clock %s', 'chrony reference clock such as GPS; %s is its name').format(s.name),
+				_('state %s, reach %s, offset %s, error %s', 'chrony source status: state flag, reach = octal bitmask of the last 8 polls, offset and estimated error').format(s.state, s.reach,
 					num(s.offset * 1000, 3, 'ms'), num(s.error * 1000, 3, 'ms'))
 			]);
 
-		rows.push([ _('System clock synchronised to'), _('%s (stratum %s)').format(trk.ref_name ?? '-', trk.stratum ?? '-') ]);
-		rows.push([ _('System clock offset'), num(trk.system_offset * 1000, 3, 'ms') ]);
+		rows.push([ _('System clock synchronised to', 'chrony: the time source the system clock currently follows'), _('%s (stratum %s)', 'chrony: time source name and its stratum, the number of hops from a reference clock (1 = directly attached to one)').format(trk.ref_name ?? '-', trk.stratum ?? '-') ]);
+		rows.push([ _('System clock offset', 'chrony: difference between the system clock and the time source'), num(trk.system_offset * 1000, 3, 'ms') ]);
 		nodes.push(section(_('Time synchronisation (chrony)'), kvTable(rows)));
 	}
 
