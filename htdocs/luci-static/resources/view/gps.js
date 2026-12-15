@@ -236,7 +236,7 @@ function renderStatus(st) {
 	if (st.nmea?.lines?.length)
 		nodes.push(E('div', { 'class': 'cbi-section' }, [
 			E('details', {}, [
-				E('summary', {}, [ _('Raw NMEA (last %d sentences)').format(st.nmea.lines.length) ]),
+				E('summary', {}, [ _('Raw NMEA (last %d lines)').format(st.nmea.lines.length) ]),
 				E('pre', { 'style': 'white-space:pre;overflow:auto;max-height:30em' }, [ st.nmea.lines.join('\n') ])
 			])
 		]));

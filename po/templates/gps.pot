@@ -139,7 +139,7 @@ msgid "Position"
 msgstr ""
 
 #: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:239
-msgid "Raw NMEA (last %d sentences)"
+msgid "Raw NMEA (last %d lines)"
 msgstr ""
 
 #: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:218
