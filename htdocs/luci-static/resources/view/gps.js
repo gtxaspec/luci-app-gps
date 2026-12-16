@@ -160,7 +160,7 @@ function renderStatus(st) {
 		[ _('Map'), mapLink(t) ],
 		[ _('Altitude (MSL / ellipsoid)'), '%s / %s'.format(num(t.altMSL, 1, 'm'), num(t.altHAE, 1, 'm')) ],
 		[ _('Geoid separation', 'height of the geoid (mean sea level) above the WGS 84 ellipsoid'), num(t.geoidSep, 1, 'm') ],
-		[ _('Speed'), t.speed != null ? '%s (%s)'.format(num(t.speed, 2, 'm/s'), num(t.speed * 3.6, 1, 'km/h')) : '-' ],
+		[ _('Speed', 'ground speed of the receiver'), t.speed != null ? '%s (%s)'.format(num(t.speed, 2, 'm/s'), num(t.speed * 3.6, 1, 'km/h')) : '-' ],
 		[ _('Course (true / magnetic)', 'direction of travel relative to true north and to magnetic north'), '%s / %s'.format(num(t.track, 1, '°'), num(t.magtrack, 1, '°')) ],
 		[ _('Magnetic variation', 'angle between true north and magnetic north'), num(t.magvar, 1, '°') ],
 		[ _('Climb'), num(t.climb, 2, 'm/s') ]
@@ -203,7 +203,7 @@ function renderStatus(st) {
 	const receiver = kvTable([
 		[ _('Device'), dev.path ?? '-' ],
 		[ _('Driver', 'gpsd driver used for the receiver'), dev.driver ?? '-' ],
-		[ _('Speed'), dev.bps ? '%d bps, 8%s%d'.format(dev.bps, dev.parity ?? 'N', dev.stopbits ?? 1) : '-' ],
+		[ _('Speed', 'serial line speed of the receiver connection'), dev.bps ? '%d bps, 8%s%d'.format(dev.bps, dev.parity ?? 'N', dev.stopbits ?? 1) : '-' ],
 		[ _('Report cycle', 'gpsd: interval between receiver reports'), num(dev.cycle, 2, 's') ],
 		[ _('Activated'), dev.activated ?? '-' ],
 		[ _('gpsd version'), st.version ?? '-' ],

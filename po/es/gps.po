@@ -216,7 +216,12 @@ msgid "Sky view"
 msgstr ""
 
 #: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:163
+msgctxt "ground speed of the receiver"
+msgid "Speed"
+msgstr ""
+
 #: applications/luci-app-gps/htdocs/luci-static/resources/view/gps.js:206
+msgctxt "serial line speed of the receiver connection"
 msgid "Speed"
 msgstr ""
 
